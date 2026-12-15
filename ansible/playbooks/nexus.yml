@@ -1,0 +1,22 @@
+---
+- name: Install Nexus Repository Manager
+  hosts: nexus
+  become: true
+
+  tasks:
+    - name: Create Nexus persistent volume
+      community.docker.docker_volume:
+        name: nexus_data
+        state: present
+
+    - name: Start Nexus container
+      community.docker.docker_container:
+        name: nexus
+        image: sonatype/nexus3:latest
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "8081:8081"
+          - "8085:8085"
+        volumes:
+          - nexus_data:/nexus-data
