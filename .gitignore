@@ -31,3 +31,33 @@ bin/
 __pycache__/
 *.pyc
 smoke-test-results.xml
+# Terraform working directory
+.terraform/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Environment configuration
+*.tfvars
+*.tfvars.json
+
+# Plan files
+*.tfplan
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Private keys
+*.pem
+*.key
+
+# Environment secrets
+.env

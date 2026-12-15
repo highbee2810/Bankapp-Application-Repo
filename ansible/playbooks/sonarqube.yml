@@ -1,0 +1,43 @@
+---
+- name: Install SonarQube
+  hosts: sonarqube
+  become: true
+
+  tasks:
+    - name: Configure kernel parameters
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-sonarqube.conf
+        content: |
+          vm.max_map_count=524288
+          fs.file-max=131072
+        mode: '0644'
+      register: sonar_sysctl
+
+    - name: Apply kernel parameters
+      ansible.builtin.command: sysctl --system
+      when: sonar_sysctl.changed
+
+    - name: Create SonarQube volumes
+      community.docker.docker_volume:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - sonar_data
+        - sonar_extensions
+        - sonar_logs
+
+    - name: Start SonarQube container
+      community.docker.docker_container:
+        name: sonarqube
+        image: sonarqube:lts-community
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "9000:9000"
+        ulimits:
+          - "nofile:131072:131072"
+          - "nproc:8192:8192"
+        volumes:
+          - sonar_data:/opt/sonarqube/data
+          - sonar_extensions:/opt/sonarqube/extensions
+          - sonar_logs:/opt/sonarqube/logs
